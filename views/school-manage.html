@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#14091f">
+  <title>لوحة إدارة المدرسة | {{SCHOOL_NAME}}</title>
+  <link rel="icon" type="image/jpeg" href="/site-logo.jpg">
+  <link rel="apple-touch-icon" href="/site-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/school-manage/manage.css">
+</head>
+<body data-school-slug="{{SCHOOL_SLUG}}" data-back-url="{{BACK_URL}}" data-manager-enabled="{{MANAGER_ENABLED}}" data-has-credentials="{{HAS_CREDENTIALS}}">
+  <div id="portal-toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 1. School Portal Login View -->
+  <section id="school-login-view" class="login-shell" aria-label="تسجيل دخول إدارة المدرسة">
+    <div class="login-card">
+      <div class="portal-emblem-slot">
+        {{SCHOOL_LOGO_HTML}}
+        <img class="portal-coin-emblem" src="/heritage/gp-mint.png" alt="الجنيه العربي السعودي التذكاري">
+      </div>
+      <div class="eyebrow">✦ لوحة إدارة المدرسة ✦</div>
+      <h1 id="login-school-name">{{SCHOOL_NAME}}</h1>
+      <p class="muted">إدارة مبادرة «جنيه يروي مجد وطن» والمشاركات بخصوصية كاملة</p>
+
+      <div id="login-disabled-notice" class="alert warn" hidden>
+        تم إيقاف بوابة إدارة هذه المدرسة مؤقتًا. يرجى التواصل مع الجهة المشرفة لإعادة التفعيل.
+      </div>
+      <div id="login-unconfigured-notice" class="alert warn" hidden>
+        لم تُجهّز بيانات دخول لوحة هذه المدرسة بعد. يرجى طلب بيانات الدخول من الجهة المشرفة.
+      </div>
+
+      <form id="school-login-form" class="form-grid" novalidate>
+        <label>
+          <span>اسم المستخدم</span>
+          <input id="school-login-username" name="username" type="text" dir="ltr" autocomplete="username" required placeholder="school-slug">
+        </label>
+        <label>
+          <span>كلمة المرور</span>
+          <div class="password-field-wrap">
+            <input id="school-login-password" name="password" type="password" dir="ltr" autocomplete="current-password" required placeholder="••••••••">
+            <button type="button" class="password-eye-btn" id="login-password-toggle" aria-label="إظهار أو إخفاء كلمة المرور" aria-pressed="false">👁️</button>
+          </div>
+        </label>
+        <div id="school-login-error" class="alert error" role="alert" hidden></div>
+        <button type="submit" class="btn primary full" id="school-login-submit">تسجيل الدخول إلى لوحة المدرسة</button>
+      </form>
+
+      <a href="{{BACK_URL}}" class="btn ghost full login-back-link">← العودة لصفحة المبادرة</a>
+    </div>
+  </section>
+
+  <!-- 2. School Portal Dashboard View -->
+  <div id="school-dashboard-view" class="dashboard-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="topbar-emblem-slot" id="topbar-emblem-slot">
+          {{SCHOOL_LOGO_HTML}}
+          <img class="topbar-coin" src="/heritage/gp-mint.png" alt="">
+        </div>
+        <div class="topbar-titles">
+          <strong id="dash-school-name">{{SCHOOL_NAME}}</strong>
+          <small>لوحة إدارة المدرسة — مبادرة جنيه يروي مجد وطن</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn ghost small" id="topbar-view-initiative" href="{{BACK_URL}}" target="_blank" rel="noopener">عرض صفحة المبادرة ↗</a>
+        <a class="btn ghost small" id="topbar-view-responses" href="{{BACK_URL}}/responses" target="_blank" rel="noopener">معرض المشاركات ↗</a>
+        <button type="button" class="btn ghost small" id="topbar-copy-link">📋 نسخ الرابط</button>
+        <button type="button" class="btn danger small" id="school-logout-btn">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Overview KPI Stat Cards -->
+      <section class="stats-grid" aria-label="مؤشرات أداء المبادرة في المدرسة">
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">👁️</span>
+          <span class="stat-label">الزيارات</span>
+          <strong class="stat-value" id="kpi-visits">٠</strong>
+          <small class="stat-sub" id="kpi-visits-sub">زيارات صفحة المبادرة</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">💬</span>
+          <span class="stat-label">إجمالي المشاركات</span>
+          <strong class="stat-value" id="kpi-replies">٠</strong>
+          <small class="stat-sub" id="kpi-replies-sub">عام في المعرض: ٠ • خاص: ٠</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">🏆</span>
+          <span class="stat-label">إتمامات التحدي</span>
+          <strong class="stat-value" id="kpi-quizzes">٠</strong>
+          <small class="stat-sub" id="kpi-quizzes-sub">متوسط الدقة: —</small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-icon" aria-hidden="true">🌟</span>
+          <span class="stat-label">متوسط الرضا والفخر</span>
+          <strong class="stat-value" id="kpi-satisfaction">—</strong>
+          <small class="stat-sub" id="kpi-pride-sub">الفخر الوطني: — / ٥</small>
+        </article>
+      </section>
+
+      <!-- Tabs Navigation -->
+      <nav class="tabs" role="tablist" aria-label="أقسام لوحة إدارة المدرسة">
+        <button type="button" class="tab active" data-tab="replies" role="tab" aria-selected="true" aria-controls="tab-replies">💬 إدارة المشاركات <span id="school-pending-tab-badge" class="tab-badge" hidden>٠</span></button>
+        <button type="button" class="tab" data-tab="identity" role="tab" aria-selected="false" aria-controls="tab-identity">🏫 هوية المدرسة وتخصيص المبادرة</button>
+        <button type="button" class="tab" data-tab="design" role="tab" aria-selected="false" aria-controls="tab-design">🎨 إصدار وتصميم المبادرة</button>
+        <button type="button" class="tab" data-tab="security" role="tab" aria-selected="false" aria-controls="tab-security">🔐 الأمان والروابط</button>
+      </nav>
+
+      <!-- Tab 1: Replies Moderation -->
+      <section id="tab-replies" class="panel" role="tabpanel">
+        <div class="panel-header">
+          <div>
+            <h2>إدارة المشاركات والبصمات</h2>
+            <p class="muted">استعرضي جميع المشاركات العامة والخاصة لمدرستكِ، أضيفي أو عدّلي أو تحكّمي بظهورها في المعرض أو صدّريها إلى Excel.</p>
+          </div>
+          <div class="panel-header-actions">
+            <button type="button" class="btn primary" id="open-create-reply-btn">+ إضافة مشاركة جديدة</button>
+            <button type="button" class="btn ghost" id="export-csv-btn">📥 تصدير CSV</button>
+          </div>
+        </div>
+
+        <div id="school-pending-banner" class="pending-banner" hidden>
+          <div class="pending-banner-text">
+            <strong>⏳ توجد <span id="school-pending-count">٠</span> مشاركات بانتظار اعتمادكِ قبل عرضها بالمعرض</strong>
+            <small>يمكنكِ مراجعة كل مشاركة واعتمادها بنقرة واحدة أو اعتماد الكل دفعة واحدة.</small>
+          </div>
+          <div class="pending-banner-actions">
+            <button type="button" class="btn ghost small" id="school-filter-pending-btn">عرض المعلّقة فقط</button>
+            <button type="button" class="btn approve small" id="school-approve-all-btn">✅ اعتماد ونشر الكل</button>
+          </div>
+        </div>
+
+        <div class="filters-bar">
+          <input id="replies-search" type="search" placeholder="ابحثي بالاسم أو نص المشاركة..." aria-label="بحث في المشاركات">
+          <select id="replies-role-filter" aria-label="تصفية حسب المسمى">
+            <option value="">جميع المسميات</option>
+            <option value="طالبة">طالبة</option>
+            <option value="معلمة">معلمة</option>
+            <option value="مديرة">مديرة</option>
+            <option value="ولي أمر">ولي أمر</option>
+            <option value="ولية أمر">ولية أمر</option>
+          </select>
+          <select id="replies-visibility-filter" aria-label="تصفية حسب الظهور والموافقة">
+            <option value="">كل المشاركات (عام وخاص)</option>
+            <option value="pending">⏳ بانتظار الموافقة فقط</option>
+            <option value="public">✓ عام ومنشور في المعرض</option>
+            <option value="private">🔒 خاص بالشهادة فقط</option>
+            <option value="rejected">🚫 مرفوضة / مخفية</option>
+          </select>
+          <button type="button" class="btn ghost" id="refresh-replies-btn">🔄 تحديث</button>
+        </div>
+
+        <div class="replies-meta" id="replies-count-label"></div>
+        <div id="school-replies-list" class="replies-cards-grid"></div>
+      </section>
+
+      <!-- Tab 2: School Identity & Customization -->
+      <section id="tab-identity" class="panel" role="tabpanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>هوية المدرسة وتخصيص المبادرة</h2>
+            <p class="muted">تُطبّق التعديلات فورًا على صفحة المبادرة والشهادات التذكارية الخاصة بمدرستكِ فقط.</p>
+          </div>
+        </div>
+
+        <form id="school-identity-form" class="form-grid" novalidate>
+          <!-- Basic Identity -->
+          <div class="settings-section">
+            <h3>🏫 البيانات الأساسية والشعار</h3>
+            <label>
+              <span>اسم المدرسة *</span>
+              <input id="id-school-name" type="text" required maxlength="150" placeholder="اسم المدرسة">
+            </label>
+            <div class="settings-two-col">
+              <label>
+                <span>مسمى المعلمة / المنفّذة</span>
+                <input id="id-teacher-title" type="text" maxlength="60" list="portal-teacher-presets" placeholder="المعلمة">
+                <datalist id="portal-teacher-presets">
+                  <option value="المعلمة"></option>
+                  <option value="الوكيلة"></option>
+                  <option value="رائدة النشاط"></option>
+                  <option value="المنسقة"></option>
+                  <option value="المشرفة"></option>
+                  <option value="المعلم"></option>
+                  <option value="الوكيل"></option>
+                </datalist>
+              </label>
+              <label>
+                <span>الاسم (المعلمة / المنفّذة) *</span>
+                <input id="id-teacher-name" type="text" required maxlength="100" placeholder="أ. ...">
+              </label>
+            </div>
+            <div class="settings-two-col">
+              <label>
+                <span>مسمى القيادة المدرسية</span>
+                <input id="id-principal-title" type="text" maxlength="60" list="portal-principal-presets" placeholder="مديرة المدرسة">
+                <datalist id="portal-principal-presets">
+                  <option value="مديرة المدرسة"></option>
+                  <option value="قائدة المدرسة"></option>
+                  <option value="مدير المدرسة"></option>
+                  <option value="وكيلة المدرسة"></option>
+                  <option value="المشرفة التربوية"></option>
+                </datalist>
+              </label>
+              <label>
+                <span>الاسم (القيادة المدرسية) *</span>
+                <input id="id-principal-name" type="text" required maxlength="100" placeholder="أ. ...">
+              </label>
+            </div>
+            <div class="logo-upload-field">
+              <label class="logo-upload-label" for="id-logo-file">
+                <span>شعار المدرسة (اختياري — يظهر في الهوية والشهادات وتقرير الأثر)</span>
+              </label>
+              <div class="logo-upload-controls">
+                <div id="id-logo-preview-wrap" class="school-logo-preview-wrap" hidden>
+                  <img id="id-logo-preview" class="school-logo-preview" alt="معاينة شعار المدرسة">
+                  <button type="button" class="btn danger small" id="id-logo-remove">إزالة الشعار</button>
+                </div>
+                <input id="id-logo-file" type="file" accept="image/jpeg,image/png,image/webp">
+                <small class="hint" id="id-logo-status">اختياري • يُضغط تلقائيًا إلى 256px (PNG/JPG/WebP)</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Texts -->
+          <div class="settings-section">
+            <h3>✍️ النصوص المخصّصة (اتركي الحقل فارغًا لاستخدام النص الافتراضي)</h3>
+            <div class="settings-two-col">
+              <label>
+                <span>العنوان الرئيسي للمبادرة</span>
+                <input id="cfg-hero-title" type="text" maxlength="100" placeholder="جنيه يروي مجد وطن">
+              </label>
+              <label>
+                <span>العنوان الفرعي للمناسبة</span>
+                <input id="cfg-event-subtitle" type="text" maxlength="140" placeholder="سرُّ الذهب البنفسجي.. وحكاية ثلاثة قرون">
+              </label>
+            </div>
+            <label>
+              <span>نص الشريط المتحرك</span>
+              <input id="cfg-ticker-text" type="text" maxlength="240" placeholder="أضيفي إعلانًا ليظهر في شريط النسخة الإبداعية">
+            </label>
+            <label>
+              <span>رسالة ترحيبية خاصة بالمدرسة</span>
+              <textarea id="cfg-welcome-note" rows="2" maxlength="280" placeholder="رسالة ترحيب قصيرة تظهر أعلى صفحة المدرسة..."></textarea>
+            </label>
+            <div class="settings-two-col">
+              <label>
+                <span>عنوان الشهادة</span>
+                <input id="cfg-cert-title" type="text" maxlength="100" placeholder="شهادة فخر واعتزاز">
+              </label>
+              <label>
+                <span>نص التقدير في الشهادة</span>
+                <input id="cfg-cert-text" type="text" maxlength="180" placeholder="تقديرًا لمشاركتها الجميلة واعتزازها بوطنها الغالي">
+              </label>
+            </div>
+            <label>
+              <span>نص التذييل السفلي</span>
+              <input id="cfg-footer-note" type="text" maxlength="160" placeholder="صُنع بحب لوطنٍ نفخر به 💜">
+            </label>
+          </div>
+
+          <!-- Audio, Privacy & Media -->
+          <div class="settings-section">
+            <h3>🔊 الصوت والخصوصية والوسائط</h3>
+            <div class="settings-two-col">
+              <label>
+                <span>وضع صوت الصفحة</span>
+                <select id="cfg-audio-mode">
+                  <option value="full">كامل: صوت ترحيبي + خلفية وطنية</option>
+                  <option value="welcome_only">صوت ترحيبي فقط (بدون موسيقى)</option>
+                  <option value="off">صامت بالكامل (بدون صوت)</option>
+                </select>
+              </label>
+              <label>
+                <span>خصوصية معرض المشاركات</span>
+                <select id="cfg-gallery-mode">
+                  <option value="choice">ترك الخيار للمشارِكة (عرض بالمعرض أو شهادة خاصة)</option>
+                  <option value="public_only">عرض جميع المشاركات في معرض المدرسة</option>
+                  <option value="private_only">شهادات خاصة فقط (بدون معرض عام)</option>
+                </select>
+              </label>
+            </div>
+            <div class="cms-toggles-grid">
+              <label class="checkbox-label cms-toggle-item">
+                <input id="cfg-require-approval" type="checkbox">
+                <span>مراجعة واعتماد المشاركات قبل عرضها في معرض المدرسة</span>
+              </label>
+              <label class="checkbox-label cms-toggle-item">
+                <input id="cfg-mute-videos" type="checkbox">
+                <span>كتم صوت الفيديوهات افتراضيًا</span>
+              </label>
+              <label class="checkbox-label cms-toggle-item">
+                <input id="cfg-allow-photo" type="checkbox" checked>
+                <span>السماح بإرفاق صور مع المشاركات</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Section Visibility -->
+          <div class="settings-section">
+            <h3>🎛️ إظهار وإخفاء أقسام المبادرة</h3>
+            <div class="cms-toggles-grid">
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-ticker" type="checkbox" checked><span>إظهار الشريط المتحرك</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-journey-nav" type="checkbox" checked><span>إظهار شريط التنقل السريع</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-leadership" type="checkbox" checked><span>إظهار فكرة المبادرة والقيادة</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-theater" type="checkbox" checked><span>إظهار العرض المرئي (الفيديوهات)</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-film-1" type="checkbox" checked><span>فيلم ١: مقدمة الحكاية</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-film-2" type="checkbox" checked><span>فيلم ٢: جمال الجنيهين</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-film-3" type="checkbox" checked><span>فيلم ٣: القصة الكاملة</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-coin-museum" type="checkbox" checked><span>إظهار متحف الجنيهين</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-balance-lab" type="checkbox" checked><span>إظهار مختبر الميزان ونقاء الذهب</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-stories" type="checkbox" checked><span>إظهار بطاقات الحكايات</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-station-1" type="checkbox" checked><span>إظهار مختبر الألعاب والأنشطة</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-station-2" type="checkbox" checked><span>إظهار التحدّي المعرفي الوطني</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-impact" type="checkbox" checked><span>إظهار قسم قياس الأثر</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-share" type="checkbox" checked><span>إظهار نموذج المشاركة والشهادة</span></label>
+              <label class="checkbox-label cms-toggle-item"><input id="cfg-show-responses-link" type="checkbox" checked><span>إظهار رابط معرض المشاركات</span></label>
+            </div>
+          </div>
+
+          <!-- Custom Sections -->
+          <div class="settings-section">
+            <div class="cms-group-header">
+              <div>
+                <h3>🧩 الأقسام والإضافات المخصّصة (حتى ٦ أقسام)</h3>
+                <p class="muted">أضيفي كلمة قائدة المدرسة أو إعلانًا أو فعالية مصاحبة لتظهر بأناقة داخل صفحة المبادرة.</p>
+              </div>
+              <button type="button" class="btn ghost small" id="add-custom-section-btn">+ إضافة قسم مخصّص</button>
+            </div>
+            <div id="custom-sections-list" class="custom-sections-list"></div>
+          </div>
+
+          <div id="identity-feedback" class="alert" role="status" hidden></div>
+          <div class="form-sticky-actions">
+            <button type="submit" class="btn primary" id="identity-save-btn">حفظ هوية المدرسة وتخصيص المبادرة ✨</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab 3: Initiative Theme & Design -->
+      <section id="tab-design" class="panel" role="tabpanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>إصدار وتصميم المبادرة</h2>
+            <p class="muted">اختاري التصميم الأنسب لمدرستكِ مع إمكانية المعاينة المباشرة قبل التفعيل — دون التأثير على المشاركات أو البيانات.</p>
+          </div>
+        </div>
+        <div id="school-versions-grid" class="versions-catalog-grid"></div>
+      </section>
+
+      <!-- Tab 4: Security & Direct Links -->
+      <section id="tab-security" class="panel" role="tabpanel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>الأمان والروابط المباشرة</h2>
+            <p class="muted">انسخي روابط مبادرة مدرستكِ لمشاركتها بسهولة، أو حدّثي كلمة مرور الدخول الخاصة بهذه اللوحة.</p>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>🔗 روابط المبادرة الخاصة بالمدرسة</h3>
+          <div id="school-links-grid" class="links-grid"></div>
+        </div>
+
+        <div class="settings-section school-qr-section">
+          <div class="school-qr-layout">
+            <div class="school-qr-frame">
+              <canvas id="school-qr-canvas" width="220" height="220" aria-label="رمز QR الخاص بالمدرسة"></canvas>
+            </div>
+            <div class="school-qr-info">
+              <h3>📱 بطاقة رمز QR الخاصة بالمدرسة</h3>
+              <p class="muted">اعرضي رمز QR على السبورة الذكية أو اطبعيه للإذاعة الصباحية وأرسليه في مجموعات الواتساب ليدخل الجميع لصفحة مدرستكِ فورًا بالكاميرا.</p>
+              <code id="school-qr-url" class="link-item-url">—</code>
+              <div class="link-item-actions">
+                <button type="button" class="btn primary" id="school-qr-download-btn">📥 تحميل بطاقة QR للطباعة (PNG)</button>
+                <button type="button" class="btn ghost" id="school-qr-copy-btn">📋 نسخ الرابط</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section security-password-box">
+          <h3>🔐 تغيير كلمة مرور لوحة المدرسة</h3>
+          <p class="muted">عند تحديث كلمة المرور يتم تسجيل الخروج تلقائيًا من جميع الأجهزة الأخرى.</p>
+          <form id="school-change-password-form" class="form-grid narrow" novalidate>
+            <label>
+              <span>كلمة المرور الحالية</span>
+              <input id="sec-current-password" type="password" dir="ltr" required autocomplete="current-password">
+            </label>
+            <label>
+              <span>كلمة المرور الجديدة (٨ أحرف على الأقل)</span>
+              <input id="sec-new-password" type="password" dir="ltr" required minlength="8" autocomplete="new-password">
+            </label>
+            <label>
+              <span>تأكيد كلمة المرور الجديدة</span>
+              <input id="sec-confirm-password" type="password" dir="ltr" required minlength="8" autocomplete="new-password">
+            </label>
+            <div id="sec-password-feedback" class="alert" role="status" hidden></div>
+            <div>
+              <button type="submit" class="btn primary" id="sec-password-submit">تحديث كلمة المرور</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit Reply Modal -->
+  <div id="school-reply-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reply-modal-title">
+      <div class="modal-header">
+        <h3 id="reply-modal-title">إضافة مشاركة جديدة</h3>
+        <button type="button" class="icon-btn" id="close-reply-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="school-reply-form" class="form-grid" novalidate>
+        <input type="hidden" id="reply-id">
+        <div class="settings-two-col">
+          <label>
+            <span>الاسم الكامل *</span>
+            <input id="reply-name" type="text" required maxlength="100" placeholder="اسم المشارِكة">
+          </label>
+          <label>
+            <span>المسمى / الصفة *</span>
+            <select id="reply-role" required>
+              <option value="طالبة">طالبة</option>
+              <option value="معلمة">معلمة</option>
+              <option value="مديرة">مديرة</option>
+              <option value="ولي أمر">ولي أمر</option>
+              <option value="ولية أمر">ولية أمر</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>نص المشاركة *</span>
+          <textarea id="reply-message" rows="4" required maxlength="1000" placeholder="اكتبي كلمة الفخر والمشاركة هنا..."></textarea>
+        </label>
+        <div class="visibility-box">
+          <label class="checkbox-label">
+            <input id="reply-is-public" type="checkbox">
+            <span>إظهار المشاركة في معرض المدرسة العام</span>
+          </label>
+          <label id="reply-public-name-wrap">
+            <span>الاسم المعروض في المعرض (اختياري)</span>
+            <input id="reply-public-name" type="text" maxlength="100" placeholder="الاسم الافتراضي: مشاركة مدرسية">
+          </label>
+        </div>
+        <div id="reply-photo-upload-wrap" class="logo-upload-field">
+          <label class="logo-upload-label" for="reply-photo-file">
+            <span>📷 إرفاق صورة اختيارية (JPG / PNG / WebP)</span>
+          </label>
+          <input id="reply-photo-file" type="file" accept="image/jpeg,image/png,image/webp">
+          <div id="reply-new-photo-preview-wrap" class="reply-edit-image-wrap" hidden>
+            <img id="reply-new-photo-preview" class="reply-edit-image-preview" alt="معاينة الصورة">
+            <button type="button" class="btn danger small" id="reply-new-photo-clear">إزالة الصورة</button>
+          </div>
+        </div>
+        <div id="reply-existing-image-wrap" class="reply-edit-image-wrap" hidden>
+          <img id="reply-existing-image-preview" class="reply-edit-image-preview" alt="الصورة المرفقة الحالية">
+          <label class="checkbox-label">
+            <input id="reply-remove-image" type="checkbox">
+            <span>إزالة الصورة المرفقة الحالية</span>
+          </label>
+        </div>
+        <div id="reply-modal-error" class="alert error" role="alert" hidden></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn primary" id="reply-modal-save">حفظ المشاركة</button>
+          <button type="button" class="btn ghost" id="cancel-reply-modal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Photo Lightbox -->
+  <div id="portal-photo-lightbox" class="photo-lightbox" role="dialog" aria-modal="true" aria-label="معاينة الصورة المرفقة" hidden>
+    <div class="photo-lightbox-card">
+      <button type="button" class="icon-btn photo-lightbox-close" id="close-photo-lightbox" aria-label="إغلاق">✕</button>
+      <img id="portal-photo-lightbox-img" class="photo-lightbox-img" alt="صورة مرفقة مع المشاركة">
+    </div>
+  </div>
+
+  <script src="/shared/qr.js" defer></script>
+  <script src="/school-manage/manage.js?v=privacy-2" defer></script>
+</body>
+</html>

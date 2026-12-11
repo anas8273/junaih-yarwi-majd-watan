@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>لوحة إدارة المالك | جنيه يروي مجد وطن</title>
+  <link rel="icon" type="image/jpeg" href="/site-logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Login View -->
+  <section id="login-view" class="login-shell" hidden>
+    <div class="login-card">
+      <img class="brand-coin" src="/purple.jpeg" alt="الجنيه السعودي">
+      <div class="eyebrow">✦ لوحة إدارة خاصة ✦</div>
+      <h1>جنيه يروي مجد وطن</h1>
+      <p class="muted">تسجيل دخول مالك المنصة لإدارة المدارس والمشاركات</p>
+      <div id="google-login-section" class="google-login-section" hidden>
+        <p class="google-login-label">الدخول السريع بحساب المالك في Google</p>
+        <div id="google-signin-btn" class="google-signin-wrap"></div>
+        <div class="login-divider"><span>أو الدخول باسم المستخدم وكلمة المرور</span></div>
+      </div>
+      <form id="login-form" class="form-grid" novalidate>
+        <label>
+          <span>اسم المستخدم</span>
+          <input id="login-username" name="username" type="text" autocomplete="username" required placeholder="Upgrade">
+        </label>
+        <label>
+          <span>كلمة المرور</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </label>
+        <div id="login-error" class="alert error" hidden></div>
+        <button type="submit" class="btn primary full" id="login-submit">تسجيل الدخول</button>
+      </form>
+      <a href="/" class="btn ghost full login-back-link">العودة للصفحة الرئيسية ←</a>
+    </div>
+  </section>
+
+  <!-- Dashboard View -->
+  <div id="dashboard-view" class="dashboard-shell" hidden>
+    <header class="topbar">
+      <div class="topbar-brand">
+        <img class="topbar-coin" src="/purple.jpeg" alt="">
+        <div>
+          <strong>لوحة إدارة المالك</strong>
+          <small>مبادرة جنيه يروي مجد وطن — إدارة المدارس والمشاركات</small>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="admin-pill" id="admin-username-badge"></span>
+        <a class="btn ghost small" href="/" target="_blank" rel="noopener">عرض الموقع الرئيسي</a>
+        <button type="button" class="btn danger small" id="logout-btn">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Overview Stats -->
+      <section class="stats-grid" aria-label="الإحصائيات العامة">
+        <article class="stat-card">
+          <span class="stat-label">إجمالي المدارس</span>
+          <strong class="stat-value" id="stat-total-schools">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">المدارس النشطة</span>
+          <strong class="stat-value" id="stat-active-schools">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">إجمالي المشاركات</span>
+          <strong class="stat-value" id="stat-total-replies">0</strong>
+          <small class="stat-pending-note" id="stat-pending-note" hidden></small>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">آخر مشاركة</span>
+          <strong class="stat-value stat-date" id="stat-latest-reply">—</strong>
+        </article>
+      </section>
+
+      <!-- Tabs Navigation -->
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="schools" role="tab" aria-selected="true">🏫 إدارة المدارس</button>
+        <button type="button" class="tab" data-tab="versions" role="tab" aria-selected="false">🎨 الإصدارات والتصميم</button>
+        <button type="button" class="tab" data-tab="replies" role="tab" aria-selected="false">💬 المشاركات <span id="pending-replies-tab-badge" class="tab-badge" hidden>0</span></button>
+        <button type="button" class="tab" data-tab="security" role="tab" aria-selected="false">🔐 الأمان والحساب</button>
+        <button type="button" class="tab" data-tab="settings" role="tab" aria-selected="false">🏷️ هوية المنصة والواتساب</button>
+      </nav>
+
+      <!-- Tab 1: Schools Management -->
+      <section id="tab-schools" class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>المدارس المسجّلة</h2>
+            <p class="muted">كل مدرسة تحصل على رابط مستقل للعميلة (<code>/s/slug</code>) بدون أي حقوق أو شعار للمنصة، بينما يعرض الرابط الرئيسي (<code>/</code>) واجهة العرض مع هوية Upgrade وأزرار الطلب.</p>
+          </div>
+          <div class="panel-header-actions">
+            <button type="button" class="btn ghost" id="open-public-qr-btn">📱 رمز QR للموقع العام</button>
+            <button type="button" class="btn primary" id="open-create-school-btn">+ إضافة مدرسة جديدة</button>
+          </div>
+        </div>
+        <div id="schools-list" class="schools-grid"></div>
+      </section>
+
+      <!-- Tab 1.5: Versions & Design Center (Site-Wide + Per-School) -->
+      <section id="tab-versions" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>🎨 إدارة الإصدارات بالكامل (للموقع العام ولكل مدرسة)</h2>
+            <p class="muted">استعرضي جميع الإصدارات المتاحة، وطبّقي أي إصدار على <strong>الموقع العام (<code>/</code>)</strong> أو على <strong>الموقع كامل مع جميع المدارس</strong> أو خصّصي إصدار كل مدرسة على حدة بنقرة واحدة مع إمكانية المعاينة المباشرة قبل التبديل.</p>
+          </div>
+          <button type="button" class="btn ghost" id="refresh-versions-btn">🔄 تحديث الحالة</button>
+        </div>
+
+        <div id="site-current-version-banner" class="site-version-banner">
+          <div class="site-version-banner-info">
+            <span class="site-version-eyebrow">✦ الإصدار المُفعّل حاليًا على الموقع العام (/)</span>
+            <strong id="site-current-version-name">جاري التحميل...</strong>
+            <small id="site-current-version-counts" class="muted"></small>
+          </div>
+          <div class="site-version-banner-actions">
+            <a href="/" target="_blank" rel="noopener" class="btn primary small">فتح الموقع العام ↗</a>
+          </div>
+        </div>
+
+        <div class="version-switcher-control-card" id="version-switcher-control-card">
+          <div class="switcher-control-head">
+            <div>
+              <h3>🎛️ التحكّم بأيقونة (🎨 الإصدارات) والإصدارات الظاهرة (الموقع العام أو كل المواقع)</h3>
+              <p class="muted">حدّدي أي الإصدارات تظهر داخل قائمة «🎨 الإصدارات»، واختاري تطبيق الإعداد على <strong>الموقع العام (<code>/</code>)</strong> فقط أو على <strong>الموقع العام + جميع المدارس</strong> دفعة واحدة (كما يمكنكِ التحكم بكل مدرسة على حدة من القسم ٢ بالأسفل).</p>
+            </div>
+            <span id="switcher-status-badge" class="badge default">جاري التحميل...</span>
+          </div>
+
+          <label class="switcher-master-toggle" for="switcher-show-toggle">
+            <input type="checkbox" id="switcher-show-toggle" checked>
+            <span>إظهار أيقونة <strong>«🎨 الإصدارات»</strong> للزوار</span>
+          </label>
+
+          <div id="switcher-versions-wrap" class="switcher-versions-wrap">
+            <div class="switcher-sub-label">الإصدارات التي تظهر داخل قائمة «🎨 الإصدارات»:</div>
+            <div class="switcher-version-checks" id="switcher-versions-checks">
+              <label class="switcher-check-pill">
+                <input type="checkbox" name="visible-version" value="v3_creative" checked>
+                <span>✨ النسخة النهائية الإبداعية (المعتمدة ✦)</span>
+              </label>
+              <label class="switcher-check-pill">
+                <input type="checkbox" name="visible-version" value="v2_diriyah_gate" checked>
+                <span>🏛️ النسخة ٢ — بوابة الدرعية الفاخرة</span>
+              </label>
+              <label class="switcher-check-pill">
+                <input type="checkbox" name="visible-version" value="v1_original" checked>
+                <span>📜 النسخة ١ — الإصدار الأصلي الأول</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="switcher-actions-row">
+            <button type="button" class="btn primary small" id="save-switcher-btn">💾 تطبيق على الموقع العام فقط (/)</button>
+            <button type="button" class="btn primary small" id="save-switcher-all-btn">🌍 تطبيق على الموقع العام + جميع المدارس</button>
+            <button type="button" class="btn ghost small" id="show-all-versions-quick-btn">👁️ إظهار الكل في كل المواقع</button>
+            <button type="button" class="btn ghost small" id="hide-switcher-quick-btn">🙈 إخفاء الأيقونة من كل المواقع</button>
+          </div>
+        </div>
+
+        <div class="versions-section-heading">
+          <h3>١) جميع الإصدارات المتاحة — التطبيق على الموقع العام أو الموقع كامل</h3>
+          <p class="muted">يمكنكِ معاينة أي إصدار مباشرة قبل اعتماده، أو تطبيقه فورًا على الصفحة الرئيسية أو تعميمه على جميع المدارس.</p>
+        </div>
+        <div id="versions-catalog-grid" class="versions-catalog-grid"></div>
+
+        <div class="versions-section-heading versions-schools-heading">
+          <h3>٢) التحكم بإصدار كل مدرسة على حدة</h3>
+          <p class="muted">اختاري الإصدار المناسب لكل مدرسة مباشرة من الأزرار التالية (تُحفظ التغييرات فورًا دون التأثير على بيانات أو مشاركات المدرسة).</p>
+        </div>
+        <div id="versions-schools-list" class="versions-schools-list"></div>
+      </section>
+
+      <!-- Tab 2: Participations Moderation -->
+      <section id="tab-replies" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>إدارة المشاركات</h2>
+            <p class="muted">استعراض المشاركات حسب المدرسة، إضافة مشاركة جديدة، البحث، التعديل، الحذف، وتصدير ملف CSV متوافق مع Excel.</p>
+          </div>
+          <div class="panel-header-actions">
+            <button type="button" class="btn primary" id="open-create-reply-btn">+ إضافة مشاركة جديدة</button>
+            <button type="button" class="btn ghost" id="export-csv-btn">📥 تصدير CSV</button>
+          </div>
+        </div>
+
+        <div id="pending-replies-banner" class="pending-banner" hidden>
+          <div class="pending-banner-text">
+            <strong>⏳ بانتظار موافقة الإدارة: <span id="pending-banner-count">0</span></strong>
+            <small>المشاركات الجديدة في الموقع العام (والمدارس التي تفعّل المراجعة) لا تظهر للزوار إلا بعد اعتمادها هنا.</small>
+          </div>
+          <div class="pending-banner-actions">
+            <button type="button" class="btn ghost small" id="filter-pending-quick-btn">عرض المعلّقة فقط</button>
+            <button type="button" class="btn approve small" id="approve-all-pending-btn">✅ اعتماد ونشر الكل</button>
+          </div>
+        </div>
+
+        <div class="filters-bar filters-bar-5">
+          <select id="filter-school" aria-label="تصفية حسب المدرسة">
+            <option value="">جميع المدارس والموقع العام</option>
+          </select>
+          <select id="filter-status" aria-label="تصفية حسب حالة الموافقة">
+            <option value="">جميع الحالات</option>
+            <option value="pending">⏳ بانتظار الموافقة</option>
+            <option value="approved">✓ معتمدة ومنشورة</option>
+            <option value="rejected">🚫 مرفوضة / مخفية</option>
+          </select>
+          <select id="filter-role" aria-label="تصفية حسب المسمى">
+            <option value="">جميع المسميات</option>
+            <option value="مديرة">مديرة</option>
+            <option value="معلمة">معلمة</option>
+            <option value="طالبة">طالبة</option>
+            <option value="ولي أمر">ولي أمر</option>
+            <option value="ولية أمر">ولية أمر</option>
+          </select>
+          <input id="filter-search" type="search" placeholder="ابحث بالاسم أو نص المشاركة..." aria-label="بحث في المشاركات">
+          <button type="button" class="btn ghost" id="refresh-replies-btn">تحديث</button>
+        </div>
+
+        <div class="replies-meta" id="replies-count-label"></div>
+        <div id="replies-list" class="replies-table-wrap"></div>
+      </section>
+
+      <!-- Tab 3: Security / Account -->
+      <section id="tab-security" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>الأمان وكلمة المرور</h2>
+            <p class="muted">تغيير كلمة مرور حساب المالك ينهي جميع الجلسات الأخرى تلقائيًا.</p>
+          </div>
+        </div>
+        <form id="change-password-form" class="form-grid narrow">
+          <label>
+            <span>كلمة المرور الحالية</span>
+            <input id="current-password" type="password" required autocomplete="current-password">
+          </label>
+          <label>
+            <span>كلمة المرور الجديدة (8 أحرف على الأقل)</span>
+            <input id="new-password" type="password" required minlength="8" autocomplete="new-password">
+          </label>
+          <label>
+            <span>تأكيد كلمة المرور الجديدة</span>
+            <input id="confirm-password" type="password" required minlength="8" autocomplete="new-password">
+          </label>
+          <div id="password-feedback" class="alert" hidden></div>
+          <button type="submit" class="btn primary">تحديث كلمة المرور</button>
+        </form>
+
+        <div class="security-audit-card">
+          <div class="panel-header audit-header">
+            <div>
+              <h3>🛡️ سجل محاولات الدخول والمراقبة</h3>
+              <p class="muted">يعرض أحدث محاولات الدخول عبر Google أو كلمة المرور بما فيها الحسابات غير المصرّح لها.</p>
+            </div>
+            <div class="audit-actions">
+              <button type="button" class="btn ghost small" id="refresh-attempts-btn">تحديث</button>
+              <button type="button" class="btn danger small" id="clear-attempts-btn">مسح السجل</button>
+            </div>
+          </div>
+          <div id="login-attempts-list" class="replies-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Platform Branding & Contact Settings -->
+      <section id="tab-settings" class="panel" hidden>
+        <div class="panel-header">
+          <div>
+            <h2>هوية المنصة وأرقام الواتساب</h2>
+            <p class="muted">تظهر هذه البيانات فقط في صفحة العرض الرئيسية (<code>/</code>) ولا تظهر أبدًا في روابط العميلات المستقلة (<code>/s/slug</code>) أو الشهادات المطبوعة.</p>
+          </div>
+        </div>
+        <form id="platform-settings-form" class="form-grid">
+          <div class="settings-section">
+            <h3>هوية المنصة</h3>
+            <div class="settings-two-col">
+              <label>
+                <span>اسم المنصة</span>
+                <input id="setting-brand-name" type="text" required maxlength="100" placeholder="منصة الترقية الإلكترونية">
+              </label>
+              <label>
+                <span>الشعار / الاسم الإنجليزي</span>
+                <input id="setting-brand-subtitle" type="text" maxlength="60" dir="ltr" placeholder="Upgrade">
+              </label>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>أزرار الطلب عبر واتساب</h3>
+            <p class="muted">أدخلي الرقم مع رمز الدولة بدون علامة + (مثال: <code>966500000001</code>). اتركي الرقم فارغًا لإخفاء الزر.</p>
+            <div class="settings-two-col">
+              <label>
+                <span>عنوان زر واتساب ١</span>
+                <input id="setting-wa1-label" type="text" maxlength="80" placeholder="طلب عبر واتساب ١">
+              </label>
+              <label>
+                <span>رقم واتساب ١ (مع رمز الدولة)</span>
+                <input id="setting-wa1-number" type="text" maxlength="25" dir="ltr" inputmode="numeric" placeholder="966500000001">
+              </label>
+            </div>
+            <div class="settings-two-col">
+              <label>
+                <span>عنوان زر واتساب ٢</span>
+                <input id="setting-wa2-label" type="text" maxlength="80" placeholder="طلب عبر واتساب ٢">
+              </label>
+              <label>
+                <span>رقم واتساب ٢ (مع رمز الدولة)</span>
+                <input id="setting-wa2-number" type="text" maxlength="25" dir="ltr" inputmode="numeric" placeholder="966500000002">
+              </label>
+            </div>
+            <label>
+              <span>رسالة الطلب الافتراضية في واتساب</span>
+              <textarea id="setting-wa-message" rows="3" maxlength="500" placeholder="السلام عليكم، أرغب بطلب نسخة خاصة من مبادرة جنيه يروي مجد وطن باسم مدرستي"></textarea>
+            </label>
+          </div>
+
+          <div class="settings-section">
+            <h3>روابط التواصل الاجتماعي</h3>
+            <p class="muted">يجب أن تبدأ الروابط بـ <code>https://</code> أو <code>http://</code>. اتركي أي حقل فارغًا لإخفائه.</p>
+            <div class="settings-two-col">
+              <label>
+                <span>Instagram</span>
+                <input id="setting-instagram-url" type="url" maxlength="300" dir="ltr" placeholder="https://instagram.com/...">
+              </label>
+              <label>
+                <span>X (Twitter)</span>
+                <input id="setting-twitter-url" type="url" maxlength="300" dir="ltr" placeholder="https://x.com/...">
+              </label>
+              <label>
+                <span>TikTok</span>
+                <input id="setting-tiktok-url" type="url" maxlength="300" dir="ltr" placeholder="https://tiktok.com/@...">
+              </label>
+              <label>
+                <span>Snapchat</span>
+                <input id="setting-snapchat-url" type="url" maxlength="300" dir="ltr" placeholder="https://snapchat.com/add/...">
+              </label>
+              <label>
+                <span>الموقع الإلكتروني</span>
+                <input id="setting-website-url" type="url" maxlength="300" dir="ltr" placeholder="https://example.com">
+              </label>
+            </div>
+          </div>
+
+          <div id="settings-feedback" class="alert" hidden></div>
+          <div>
+            <button type="submit" class="btn primary" id="settings-save-btn">حفظ إعدادات المنصة</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit School Modal -->
+  <div id="school-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="school-modal-title">
+      <div class="modal-header">
+        <h3 id="school-modal-title">إضافة مدرسة جديدة</h3>
+        <button type="button" class="icon-btn" id="close-school-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="school-form" class="form-grid">
+        <input type="hidden" id="school-id">
+        <label>
+          <span>اسم المدرسة</span>
+          <input id="school-name" type="text" required maxlength="150" placeholder="مثال: الأكاديمية العصرية (حي الوادي)">
+        </label>
+        <div class="settings-two-col">
+          <label>
+            <span>مسمى المنفّذة / المعلمة</span>
+            <input id="school-teacher-title" type="text" maxlength="60" list="teacher-title-presets" value="المعلمة" placeholder="المعلمة">
+            <datalist id="teacher-title-presets">
+              <option value="المعلمة"></option>
+              <option value="الوكيلة"></option>
+              <option value="رائدة النشاط"></option>
+              <option value="المنسقة"></option>
+              <option value="المشرفة"></option>
+              <option value="المعلم"></option>
+              <option value="الوكيل"></option>
+            </datalist>
+          </label>
+          <label>
+            <span>الاسم (المعلمة / المنفّذة)</span>
+            <input id="school-teacher" type="text" required maxlength="100" placeholder="مثال: أ. أمواج بحر">
+          </label>
+        </div>
+        <div class="settings-two-col">
+          <label>
+            <span>مسمى القيادة المدرسية</span>
+            <input id="school-principal-title" type="text" maxlength="60" list="principal-title-presets" value="مديرة المدرسة" placeholder="مديرة المدرسة">
+            <datalist id="principal-title-presets">
+              <option value="مديرة المدرسة"></option>
+              <option value="قائدة المدرسة"></option>
+              <option value="مدير المدرسة"></option>
+              <option value="وكيلة المدرسة"></option>
+              <option value="المشرفة التربوية"></option>
+            </datalist>
+          </label>
+          <label>
+            <span>الاسم (القيادة المدرسية)</span>
+            <input id="school-principal" type="text" required maxlength="100" placeholder="مثال: أ. جواهر السهلي">
+          </label>
+        </div>
+        <label>
+          <span>الرابط المختصر (slug) — إنجليزي صغير وأرقام وشرطة فقط</span>
+          <input id="school-slug" type="text" maxlength="60" dir="ltr" placeholder="مثال: alwadi-school (يُنشأ تلقائيًا إذا تُرك فارغًا)">
+          <small class="hint" id="slug-preview">الرابط العام: /s/...</small>
+        </label>
+        <div class="logo-upload-field">
+          <label class="logo-upload-label" for="school-logo-file">
+            <span>شعار المدرسة (اختياري — يظهر في أعلى المنتصف وفي الشهادات وتقرير الأثر)</span>
+          </label>
+          <div class="logo-upload-controls">
+            <div id="school-logo-preview-wrap" class="school-logo-preview-wrap" hidden>
+              <img id="school-logo-preview" class="school-logo-preview" alt="معاينة شعار المدرسة">
+              <button type="button" class="btn danger small" id="school-logo-remove">إزالة الشعار</button>
+            </div>
+            <input id="school-logo-file" type="file" accept="image/jpeg,image/png,image/webp">
+            <small class="hint hint-rtl" id="school-logo-status">اختياري • يُضغط تلقائيًا إلى 256px (PNG/JPEG/WebP)</small>
+          </div>
+        </div>
+        <label>
+          <span>✨ إصدار التصميم لهذه المدرسة (أو استعادة الإصدار السابق)</span>
+          <select id="cfg-theme-version">
+            <option value="v3_creative">النسخة النهائية الإبداعية (المعتمدة ✦ — الافتتاحية المتحركة + المتحف الموحّد + مركز الأنشطة)</option>
+            <option value="v2_diriyah_gate">النسخة ٢ — بوابة الدرعية الفاخرة (الافتتاحية النجدية الشفافة وغبار الذهب)</option>
+            <option value="v1_original">النسخة ١ — الإصدار الأصلي الأول (شاشة الافتتاحية المسرحية والتصميم البنفسجي الأصلي)</option>
+          </select>
+        </label>
+        <details class="advanced-cms-box" id="school-advanced-cms">
+          <summary>⚙️ تخصيصات رابط المدرسة المتقدمة (النصوص، الصوت، الأقسام، وأقسام مخصصة)</summary>
+          <div class="advanced-cms-body">
+            <div class="cms-group">
+              <div class="cms-group-title">✍️ النصوص المخصصة (اتركي الحقل فارغًا لاستخدام النص الافتراضي)</div>
+              <div class="settings-two-col">
+                <label>
+                  <span>العنوان الرئيسي للمبادرة</span>
+                  <input id="school-hero-title" type="text" maxlength="100" placeholder="جنيهٌ يروي مجد وطن">
+                </label>
+                <label>
+                  <span>عنوان فرعي للمناسبة</span>
+                  <input id="school-event-subtitle" type="text" maxlength="140" placeholder="من إرث الأجداد.. إلى ابتكار الأحفاد">
+                </label>
+              </div>
+              <label>
+                <span>نص الشريط المتحرك العلوي</span>
+                <input id="school-ticker-text" type="text" maxlength="240" placeholder="أضيفي إعلانًا ليظهر في شريط النسخة الإبداعية">
+              </label>
+              <label>
+                <span>رسالة ترحيبية خاصة بالمدرسة</span>
+                <textarea id="school-welcome-note" rows="2" maxlength="280" placeholder="رسالة قصيرة تظهر في شريط ذهبي أعلى صفحة المدرسة..."></textarea>
+              </label>
+              <div class="settings-two-col">
+                <label>
+                  <span>عنوان الشهادة</span>
+                  <input id="school-cert-title" type="text" maxlength="100" placeholder="شهادة فخر واعتزاز">
+                </label>
+                <label>
+                  <span>نص التقدير في الشهادة</span>
+                  <input id="school-cert-text" type="text" maxlength="180" placeholder="تقديرًا لمشاركتها الجميلة واعتزازها بوطنها الغالي">
+                </label>
+              </div>
+              <label>
+                <span>نص التذييل السفلي</span>
+                <input id="school-footer-note" type="text" maxlength="160" placeholder="صُنع بحب لوطنٍ نفخر به 💜">
+              </label>
+            </div>
+
+            <div class="cms-group">
+              <div class="cms-group-title">🔒 إعداد خصوصية معرض المشاركات</div>
+              <label>
+                <span>إعداد خصوصية معرض المشاركات</span>
+                <select id="cfg-gallery-mode">
+                  <option value="choice">ترك الخيار للمشاركة (عرض في المعرض أو شهادة خاصة)</option>
+                  <option value="public_only">عرض جميع المشاركات في معرض المدرسة</option>
+                  <option value="private_only">شهادات خاصة فقط (بدون معرض عام)</option>
+                </select>
+              </label>
+              <label class="checkbox-label cms-toggle-item">
+                <input id="cfg-require-approval" type="checkbox">
+                <span>تتطلب المشاركات الجديدة موافقة الإدارة قبل ظهورها في المعرض</span>
+              </label>
+            </div>
+
+            <div class="cms-group">
+              <div class="cms-group-title">🔊 التحكم بالصوت والموسيقى</div>
+              <label>
+                <span>وضع صوت الصفحة</span>
+                <select id="cfg-audio-mode">
+                  <option value="full">كامل: ترحيب + أنشودة</option>
+                  <option value="welcome_only">صوت ترحيبي فقط (بدون موسيقى/أنشودة)</option>
+                  <option value="off">صامت بالكامل (بدون صوت)</option>
+                </select>
+              </label>
+              <label class="checkbox-label cms-toggle-item">
+                <input id="cfg-mute-videos" type="checkbox">
+                <span>كتم صوت الفيديوهات افتراضياً</span>
+              </label>
+            </div>
+
+            <div class="cms-group">
+              <div class="cms-group-title">🎛️ الأقسام الرئيسية</div>
+              <div class="cms-toggles-grid">
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-ticker" type="checkbox" checked>
+                  <span>إظهار الشريط المتحرك</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-journey-nav" type="checkbox" checked>
+                  <span>إظهار شريط التنقل السريع</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-leadership" type="checkbox" checked>
+                  <span>إظهار لوحة القيادة الرشيدة</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-theater" type="checkbox" checked>
+                  <span>إظهار مسرح الفيديوهات</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-coin-museum" type="checkbox" checked>
+                  <span>إظهار متحف السكّ والمقارنة</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-balance-lab" type="checkbox" checked>
+                  <span>إظهار تحدّي الميزان الذهبي</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-stories" type="checkbox" checked>
+                  <span>إظهار بطاقات الحكايات</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-impact" type="checkbox" checked>
+                  <span>إظهار قسم قياس الأثر</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-share" type="checkbox" checked>
+                  <span>إظهار قسم بصمتي لوطني والشهادة</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-version-switcher" type="checkbox" checked>
+                  <span>إظهار أيقونة «🎨 الإصدارات» للزوار</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="cms-group">
+              <div class="cms-group-title">🎬 اختيار الفيديوهات المعروضة (الـ 3 أفلام)</div>
+              <div class="cms-toggles-grid">
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-film-1" type="checkbox" checked>
+                  <span>فيلم ١: الحكاية التاريخية</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-film-2" type="checkbox" checked>
+                  <span>فيلم ٢: الفيلم السينمائي ١٦:٩</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-film-3" type="checkbox" checked>
+                  <span>فيلم ٣: العرض التوثيقي الأصلي</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="cms-group">
+              <div class="cms-group-title">✨ المحطات والميزات</div>
+              <div class="cms-toggles-grid">
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-station-1" type="checkbox" checked>
+                  <span>إظهار المحطة الأولى (اكتشفي الجنيه)</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-station-2" type="checkbox" checked>
+                  <span>إظهار المحطة الثانية (التحدّي التفاعلي)</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-show-responses-link" type="checkbox" checked>
+                  <span>إظهار زر عرض الردود والمشاركات</span>
+                </label>
+                <label class="checkbox-label cms-toggle-item">
+                  <input id="cfg-allow-photo" type="checkbox" checked>
+                  <span>السماح بإرفاق صور مع المشاركات</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="cms-group">
+              <div class="cms-group-header">
+                <div class="cms-group-title">🧩 أقسام مخصصة إضافية (حتى 6 أقسام)</div>
+                <button type="button" class="btn ghost small" id="add-custom-section-btn">+ إضافة قسم مخصص</button>
+              </div>
+              <div id="custom-sections-list" class="custom-sections-list"></div>
+            </div>
+          </div>
+        </details>
+        <div class="checks-row">
+          <label class="checkbox-label">
+            <input id="school-active" type="checkbox" checked>
+            <span>المدرسة نشطة ومتاحة للجمهور</span>
+          </label>
+          <label class="checkbox-label">
+            <input id="school-default" type="checkbox">
+            <span>تعيين كمدرسة افتراضية للصفحة الرئيسية (/)</span>
+          </label>
+        </div>
+        <div id="school-form-error" class="alert error" hidden></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn primary" id="school-save-btn">حفظ المدرسة</button>
+          <button type="button" class="btn ghost" id="cancel-school-modal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Reply Modal -->
+  <div id="reply-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="reply-modal-title">
+      <div class="modal-header">
+        <h3 id="reply-modal-title">تعديل المشاركة</h3>
+        <button type="button" class="icon-btn" id="close-reply-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="reply-form" class="form-grid">
+        <input type="hidden" id="reply-edit-id">
+        <label>
+          <span>الاسم</span>
+          <input id="reply-edit-name" type="text" required maxlength="100" placeholder="اسم المشارِك / المشارِكة">
+        </label>
+        <label>
+          <span>المسمى</span>
+          <select id="reply-edit-role" required>
+            <option value="مديرة">مديرة</option>
+            <option value="معلمة">معلمة</option>
+            <option value="طالبة">طالبة</option>
+            <option value="ولي أمر">ولي أمر</option>
+            <option value="ولية أمر">ولية أمر</option>
+          </select>
+        </label>
+        <label>
+          <span>نص المشاركة</span>
+          <textarea id="reply-edit-message" rows="4" required maxlength="1000" placeholder="نص المشاركة..."></textarea>
+        </label>
+        <div id="reply-edit-image-wrap" class="reply-edit-image-wrap" hidden>
+          <img id="reply-edit-image-preview" class="reply-edit-image-preview" alt="معاينة الصورة المرفقة">
+          <label class="checkbox-label">
+            <input id="reply-edit-remove-image" type="checkbox">
+            <span>إزالة الصورة المرفقة</span>
+          </label>
+        </div>
+        <div id="reply-form-error" class="alert error" hidden></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn primary" id="reply-save-btn">حفظ التعديلات</button>
+          <button type="button" class="btn ghost" id="cancel-reply-modal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- School Credentials Modal -->
+  <div id="school-credentials-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="school-credentials-title">
+      <div class="modal-header">
+        <h3 id="school-credentials-title">🔑 بيانات دخول لوحة المدرسة</h3>
+        <button type="button" class="icon-btn" id="close-credentials-modal" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="cred-summary-bar">
+          <div class="cred-summary-info">
+            <strong id="cred-school-name">—</strong>
+            <div class="badges">
+              <span id="cred-status-badge" class="badge active">مفعّلة</span>
+              <span id="cred-username-pill" class="badge default" dir="ltr">—</span>
+            </div>
+          </div>
+          <a id="cred-open-portal-link" class="btn ghost small" href="#" target="_blank" rel="noopener">فتح لوحة المدرسة ↗</a>
+        </div>
+
+        <div class="cred-links-stack">
+          <div class="cred-link-row">
+            <div class="cred-link-meta">
+              <small>رابط المبادرة العام للمدرسة</small>
+              <code id="cred-init-url">/s/...</code>
+            </div>
+            <button type="button" class="btn ghost small" id="cred-copy-init-url">نسخ</button>
+          </div>
+          <div class="cred-link-row">
+            <div class="cred-link-meta">
+              <small>رابط لوحة إدارة المدرسة</small>
+              <code id="cred-manage-url">/s/.../manage</code>
+            </div>
+            <button type="button" class="btn ghost small" id="cred-copy-manage-url">نسخ</button>
+          </div>
+        </div>
+
+        <!-- One-time Plaintext Credentials Reveal & WhatsApp Copy Box -->
+        <div id="cred-reveal-box" class="cred-reveal-box" hidden>
+          <div class="cred-warning">⚠️ تُعرض كلمة المرور هذه لمرة واحدة فقط — احفظيها أو انسخي رسالة الواتساب الجاهزة الآن، ويمكنكِ توليد كلمة مرور جديدة في أي وقت.</div>
+          <div class="cred-reveal-grid">
+            <div class="cred-kv-row">
+              <div>
+                <small>اسم المستخدم</small>
+                <strong id="cred-reveal-username" dir="ltr">—</strong>
+              </div>
+              <button type="button" class="btn ghost small" id="cred-copy-username-btn">نسخ</button>
+            </div>
+            <div class="cred-kv-row">
+              <div>
+                <small>كلمة المرور</small>
+                <strong id="cred-reveal-password" dir="ltr">—</strong>
+              </div>
+              <button type="button" class="btn ghost small" id="cred-copy-password-btn">نسخ</button>
+            </div>
+          </div>
+          <button type="button" class="btn primary full" id="cred-copy-whatsapp-btn">📋 نسخ رسالة جاهزة للواتساب</button>
+        </div>
+
+        <!-- 1-Click Random Generator & Portal Toggle -->
+        <div class="cred-quick-actions">
+          <button type="button" class="btn primary" id="cred-generate-random-btn">🎲 توليد بيانات دخول عشوائية جديدة</button>
+          <button type="button" class="btn ghost" id="cred-toggle-enabled-btn">إيقاف لوحة المدرسة مؤقتًا</button>
+        </div>
+
+        <!-- Custom Credentials Form -->
+        <form id="cred-custom-form" class="cred-custom-box form-grid" novalidate>
+          <h4>تخصيص بيانات الدخول يدويًا</h4>
+          <div class="settings-two-col">
+            <label>
+              <span>اسم المستخدم (إنجليزي صغير وأرقام وشرطة)</span>
+              <input id="cred-custom-username" type="text" dir="ltr" required maxlength="32" placeholder="school-slug">
+            </label>
+            <label>
+              <span>كلمة مرور مخصّصة (٦ أحرف فأكثر)</span>
+              <input id="cred-custom-password" type="text" dir="ltr" maxlength="128" placeholder="اتركيه فارغًا للإبقاء على الحالية">
+            </label>
+          </div>
+          <div id="cred-feedback" class="alert" hidden></div>
+          <div class="modal-actions">
+            <button type="submit" class="btn primary" id="cred-custom-save-btn">حفظ البيانات المخصّصة</button>
+            <button type="button" class="btn ghost" id="cancel-credentials-modal">إغلاق</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Create Reply Modal -->
+  <div id="admin-create-reply-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-create-reply-title">
+      <div class="modal-header">
+        <h3 id="admin-create-reply-title">إضافة مشاركة جديدة</h3>
+        <button type="button" class="icon-btn" id="close-create-reply-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="admin-create-reply-form" class="form-grid" novalidate>
+        <label>
+          <span>المدرسة *</span>
+          <select id="admin-create-reply-school" required></select>
+        </label>
+        <div class="settings-two-col">
+          <label>
+            <span>الاسم الكامل *</span>
+            <input id="admin-create-reply-name" type="text" required maxlength="100" placeholder="اسم المشارِك / المشارِكة">
+          </label>
+          <label>
+            <span>المسمى *</span>
+            <select id="admin-create-reply-role" required>
+              <option value="طالبة">طالبة</option>
+              <option value="معلمة">معلمة</option>
+              <option value="مديرة">مديرة</option>
+              <option value="ولي أمر">ولي أمر</option>
+              <option value="ولية أمر">ولية أمر</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>نص المشاركة *</span>
+          <textarea id="admin-create-reply-message" rows="4" required maxlength="1000" placeholder="اكتبي نص المشاركة هنا..."></textarea>
+        </label>
+        <div class="admin-visibility-box">
+          <label class="checkbox-label">
+            <input id="admin-create-reply-public" type="checkbox">
+            <span>إظهار المشاركة في معرض المدرسة العام</span>
+          </label>
+          <label id="admin-create-reply-public-name-wrap">
+            <span>اسم بديل للعرض بالمعرض (اختياري)</span>
+            <input id="admin-create-reply-public-name" type="text" maxlength="100" placeholder="الاسم الافتراضي: مشاركة مدرسية">
+          </label>
+        </div>
+        <div class="logo-upload-field">
+          <label class="logo-upload-label" for="admin-create-reply-photo">
+            <span>📷 إرفاق صورة اختيارية (JPG / PNG / WebP)</span>
+          </label>
+          <input id="admin-create-reply-photo" type="file" accept="image/jpeg,image/png,image/webp">
+          <div id="admin-create-reply-photo-wrap" class="reply-edit-image-wrap" hidden>
+            <img id="admin-create-reply-photo-preview" class="reply-edit-image-preview" alt="معاينة الصورة المرفقة">
+            <button type="button" class="btn danger small" id="admin-create-reply-photo-clear">إزالة الصورة</button>
+          </div>
+        </div>
+        <div id="admin-create-reply-error" class="alert error" hidden></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn primary" id="admin-create-reply-save">إضافة المشاركة</button>
+          <button type="button" class="btn ghost" id="cancel-create-reply-modal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- School / Public QR Card Modal -->
+  <div id="school-qr-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-card-qr" role="dialog" aria-modal="true" aria-labelledby="school-qr-title">
+      <div class="modal-header">
+        <h3 id="school-qr-title">📱 رمز QR الجاهز للنشر والطباعة</h3>
+        <button type="button" class="icon-btn" id="close-qr-modal" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="qr-modal-body">
+        <strong id="qr-modal-school-name" class="qr-school-title">—</strong>
+        <p class="muted">امسحي الرمز بكاميرا الجوال أو حمّلي بطاقة QR الملكية (PNG) لعرضها في الإذاعة الصباحية والسبورة الذكية ومجموعات الواتساب.</p>
+        <div class="qr-canvas-frame">
+          <canvas id="qr-preview-canvas" width="260" height="260" aria-label="رمز QR"></canvas>
+        </div>
+        <code id="qr-modal-url" class="qr-url-code" dir="ltr">—</code>
+        <div class="qr-modal-actions">
+          <button type="button" class="btn primary" id="qr-download-poster-btn">📥 تحميل بطاقة QR للطباعة (PNG)</button>
+          <button type="button" class="btn ghost" id="qr-copy-url-btn">📋 نسخ الرابط</button>
+          <a id="qr-open-url-link" class="btn ghost" href="#" target="_blank" rel="noopener">فتح ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/shared/qr.js"></script>
+  <script src="/admin/admin.js?v=privacy-2"></script>
+</body>
+</html>
